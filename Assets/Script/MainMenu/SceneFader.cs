@@ -11,6 +11,7 @@ public class SceneFader : MonoBehaviour
     public Image layarHitam;
     public float durasiFade = 0.6f;
 
+    private string targetSpawnName = "";
     private bool sedangTransisi = false;
 
     void Awake()
@@ -40,12 +41,35 @@ public class SceneFader : MonoBehaviour
     // Otomatis memudarkan layar hitam kembali jadi terang pas scene baru kebuka
     private void SaatSceneDimuat(Scene scene, LoadSceneMode mode)
     {
+        // Jika pindah lewat pintu, pindahkan posisi Player ke titik spawn tujuan
+        if (!string.IsNullOrEmpty(targetSpawnName))
+        {
+            GameObject titikSpawn = GameObject.Find(targetSpawnName);
+            GameObject player = GameObject.FindGameObjectWithTag("Player");
+
+            if (titikSpawn != null && player != null)
+            {
+                player.transform.position = titikSpawn.transform.position;
+            }
+
+            targetSpawnName = "";
+        }
+
+        sedangTransisi = false;
         StartCoroutine(ProsesFade(1f, 0f));
     }
 
+    // 1. Dipakai oleh tombol MainMenu (tanpa titik spawn)
     public void PindahScene(string namaScene)
     {
+        PindahScene(namaScene, "");
+    }
+
+    // 2. Dipakai oleh Pintu Ruangan (membawa nama titik spawn tujuan)
+    public void PindahScene(string namaScene, string namaTitikSpawn)
+    {
         if (sedangTransisi) return;
+        targetSpawnName = namaTitikSpawn;
         StartCoroutine(TransisiKeScene(namaScene));
     }
 
@@ -58,8 +82,6 @@ public class SceneFader : MonoBehaviour
 
         // 2. Pindah ke scene tujuan
         SceneManager.LoadScene(namaScene);
-
-        sedangTransisi = false;
     }
 
     private IEnumerator ProsesFade(float alphaAwal, float alphaAkhir)
